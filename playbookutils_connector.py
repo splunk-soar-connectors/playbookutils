@@ -72,7 +72,12 @@ class PlaybookUtilsConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -97,7 +102,12 @@ class PlaybookUtilsConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -133,9 +143,7 @@ class PlaybookUtilsConnector(BaseConnector):
             return self._process_empty_response(r, action_result)
 
         # everything else is actually an error at this point
-        message = (
-            f"Can't process response from server. Status Code: {r.status_code} Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
-        )
+        message = f"Can't process response from server. Status Code: {r.status_code} Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -149,12 +157,21 @@ class PlaybookUtilsConnector(BaseConnector):
         try:
             request_func = getattr(ph_rules.requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
-            r = request_func(url, verify=config.get("verify_server_cert", False), timeout=30, **kwargs)
+            r = request_func(
+                url, verify=config.get("verify_server_cert", False), timeout=30, **kwargs
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -171,7 +188,8 @@ class PlaybookUtilsConnector(BaseConnector):
             str: Playbook repo name and playbook name
         """
         ret_val, app_run_resp = self._make_rest_call(
-            ph_rules.build_phantom_rest_url("app_run", self.get_app_run_id(), "playbook_run"), action_result
+            ph_rules.build_phantom_rest_url("app_run", self.get_app_run_id(), "playbook_run"),
+            action_result,
         )
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status(), None)
@@ -179,7 +197,11 @@ class PlaybookUtilsConnector(BaseConnector):
         pb_run_id = app_run_resp.get("playbook_run")
         if not pb_run_id:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"No playbook_run associated with this app_run: {self.get_app_run_id()}"), None
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"No playbook_run associated with this app_run: {self.get_app_run_id()}",
+                ),
+                None,
             )
 
         return RetVal(phantom.APP_SUCCESS, pb_run_id)
@@ -200,7 +222,11 @@ class PlaybookUtilsConnector(BaseConnector):
             return RetVal(action_result.get_status(), (None, None))
 
         # Get playbook run details
-        ret_val, pb_run_resp = self._make_rest_call(ph_rules.build_phantom_rest_url("playbook_run", pb_run_id), action_result, params={"pretty"})
+        ret_val, pb_run_resp = self._make_rest_call(
+            ph_rules.build_phantom_rest_url("playbook_run", pb_run_id),
+            action_result,
+            params={"pretty"},
+        )
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status(), (None, None))
 
@@ -209,7 +235,8 @@ class PlaybookUtilsConnector(BaseConnector):
         if not all(repo_pb_names):
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, f"Unable to get playbook or repo name for app_run {self.get_app_run_id()}: {repo_pb_names}"
+                    phantom.APP_ERROR,
+                    f"Unable to get playbook or repo name for app_run {self.get_app_run_id()}: {repo_pb_names}",
                 ),
                 repo_pb_names,
             )
@@ -227,7 +254,9 @@ class PlaybookUtilsConnector(BaseConnector):
             bool: Action result status
         """
         params = {"pretty": True, "_filter_parent_run": pb_run.run_id, "page_size": 0, "sort": "id"}
-        ret_val, child_pb_runs = self._make_rest_call(ph_rules.build_phantom_rest_url("playbook_run"), action_result, params=params)
+        ret_val, child_pb_runs = self._make_rest_call(
+            ph_rules.build_phantom_rest_url("playbook_run"), action_result, params=params
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -249,8 +278,15 @@ class PlaybookUtilsConnector(BaseConnector):
         Returns:
             bool: Action result status
         """
-        params = {"pretty": True, "_filter_playbook_run": pb_run.run_id, "page_size": 0, "sort": "id"}
-        ret_val, app_runs = self._make_rest_call(ph_rules.build_phantom_rest_url("app_run"), action_result, params=params)
+        params = {
+            "pretty": True,
+            "_filter_playbook_run": pb_run.run_id,
+            "page_size": 0,
+            "sort": "id",
+        }
+        ret_val, app_runs = self._make_rest_call(
+            ph_rules.build_phantom_rest_url("app_run"), action_result, params=params
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -303,7 +339,9 @@ class PlaybookUtilsConnector(BaseConnector):
                 dict: Phantom app run details
         """
         params = {"pretty": True}
-        ret_val, app_run = self._make_rest_call(ph_rules.build_phantom_rest_url("app_run", app_run_id), action_result, params=params)
+        ret_val, app_run = self._make_rest_call(
+            ph_rules.build_phantom_rest_url("app_run", app_run_id), action_result, params=params
+        )
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status(), {})
 
@@ -323,7 +361,9 @@ class PlaybookUtilsConnector(BaseConnector):
         """
 
         ret_val, pb_run_resp = self._make_rest_call(
-            ph_rules.build_phantom_rest_url("playbook_run", pb_run_id), action_result, params={"pretty": True}
+            ph_rules.build_phantom_rest_url("playbook_run", pb_run_id),
+            action_result,
+            params={"pretty": True},
         )
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status(), None)
@@ -384,7 +424,9 @@ class PlaybookUtilsConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint")
         # make rest call
-        ret_val, _response = self._make_rest_call(ph_rules.build_phantom_rest_url("version"), action_result)
+        ret_val, _response = self._make_rest_call(
+            ph_rules.build_phantom_rest_url("version"), action_result
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -436,7 +478,9 @@ class PlaybookUtilsConnector(BaseConnector):
 
             # Create text representation of tree view
             if node.type == "app":
-                rendered_tree_list.append(f"{pre}<{node.type}-{node.run_id}> {node.action} [{node.status}]")
+                rendered_tree_list.append(
+                    f"{pre}<{node.type}-{node.run_id}> {node.action} [{node.status}]"
+                )
                 app_run_ids.append(node.run_id)
             else:
                 rendered_tree_list.append(f"{pre}<{node.type}-{node.run_id}> {node.name}")
@@ -450,7 +494,9 @@ class PlaybookUtilsConnector(BaseConnector):
             summary["app_run_ids"] = sorted(app_run_ids)
             app_run_message = f" and {len(app_run_ids)} app run(s)"
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Found {len(pb_run_ids)} playbook run(s){app_run_message}.")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Found {len(pb_run_ids)} playbook run(s){app_run_message}."
+        )
 
     def handle_action(self, param):
         # Get the action that we are supposed to execute for this App Run
@@ -458,7 +504,10 @@ class PlaybookUtilsConnector(BaseConnector):
 
         self.debug_print("action_id", action_id)
 
-        action_map = {"test_connectivity": self._handle_test_connectivity, "get_playbook_tree": self._handle_get_playbook_tree}
+        action_map = {
+            "test_connectivity": self._handle_test_connectivity,
+            "get_playbook_tree": self._handle_get_playbook_tree,
+        }
 
         if action_id not in action_map:
             return self.set_status(phantom.APP_ERROR, "Action identifier is not available.")
@@ -505,7 +554,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
