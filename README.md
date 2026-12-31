@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.1.2 <br>
 Product Vendor: Splunk <br>
 Product Name: SOAR <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This app provides utilities to interact with or get information about SOAR playbooks
 
