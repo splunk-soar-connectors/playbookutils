@@ -1,4 +1,4 @@
-# File: playbookutils_connector.py
+# This source file is playbookutils_connector.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #
@@ -292,14 +292,6 @@ class PlaybookUtilsConnector(BaseConnector):
 
         for app_run in app_runs.get("data", []):
             if app_run.get("id"):
-                # ret_val, app_run_details = self._get_app_run(action_result, app_run['id'])
-                # if phantom.is_fail(ret_val):
-                #     self.debug_print(f'Error getting details about app_run: {app_run["id"]}')
-                #     continue
-                # if app_run_details.get('failed'):
-                #     self.debug_print(f'Error returned when getting details about app_run: {app_run["id"]} Error: {app_run_details["message"]}')
-                #     continue
-
                 AppRun(app_run, pb_run)
 
         return phantom.APP_SUCCESS

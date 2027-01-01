@@ -1,4 +1,4 @@
-# File: playbookutils_view.py
+# This source file is playbookutils_view.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #
